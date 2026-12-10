@@ -1,0 +1,101 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "MSCwQkKV6gfc"
+      },
+      "source": [
+        "# Applied AI Solutions for Business and Technology<br>\n",
+        "Shashi Yasa <br>\n",
+        "\n",
+        "---\n",
+        "\n",
+        "### Reflection<br>\n",
+        "I began by studying key machine learning principles and then constructed, analysed and optimised my own models using Python. By analysing authentic data including handwritten numbers, client and categorisation data and text SMS’s, I was able to effectively apply theoretical knowledge to practical situations.\n",
+        "\n",
+        "For each module I implemented a process of data cleansing, feature normalisation, dimensionality reduction and modelling. Crucially, I recognised that it is often not the type of modelling technique which has the largest impact on successful model development but rather the quality of pre-processed data and appropriate assessment criteria. Feature normalisation was instrumental in successfully training Support Vector Machine models. Investigation of PCA also illustrated how both linear and tree based models are impacted in different ways by dimensionality reduction. Moreover, analysis of confusion matrices, along with precision, recall and validation loss, has furthered my understanding of how to identify over-fitting and of methods for assessing models on non-uniform data, beyond just their basic levels of accuracy.\n",
+        "\n",
+        "Overall, I have therefore been well prepared for authentic machine learning scenarios. Having moved away from viewing models as a ‘black box’, I can now preprocess and organise data. In addition, I can construct initial models and determine relevant assessment criteria according to business related concerns. Finally, I am able to refine models to provide robust data informed outputs.<br>\n",
+        "\n",
+        "---\n",
+        "\n",
+        "### AI Statement<br>\n",
+        "During the completion of these projects, Generative AI tools were used responsibly as a supplementary learning and debugging assistant. Specifically, AI tools helped clarify complex mathematical concepts, troubleshoot Python syntax and library errors in Google Colab, and explain parameter behavior for algorithms such as Support Vector Machines, Principal Component Analysis, and neural networks. All code execution, model training, experimental analysis, and final interpretations were completed, verified, and validated independently to ensure full comprehension of the underlying machine learning workflows.<br>\n",
+        "\n",
+        "---\n",
+        "\n",
+        "### Projects Completed in This Course:<br>\n",
+        "* Project 1 Chapter 1: Machine Learning Review<br>\n",
+        "* Project 2 Chapter 3: Classification<br>\n",
+        "* Project 3 Chapter 5: Support Vector Machines<br>\n",
+        "* Project 4 Chapter 6: Decision Trees<br>\n",
+        "* Project 5 Chapter 8: Dimensionality Reduction<br>\n",
+        "* Project 6 Chapter 10: Artificial Neural Networks<br>\n",
+        "* Project 7 Chapter 16: Natural Language Processing<br>\n",
+        "\n",
+        "---\n",
+        "\n",
+        "### Link to the Project Notebooks:<br>\n",
+        "[Link to Project on Google](PASTE_YOUR_PUBLIC_GOOGLE_DRIVE_LINK_HERE)<br>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Zs2_iN0M6gff",
+        "outputId": "c9b704e5-7005-40e2-d108-5a8d5cb5be34"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Total Completed Projects in Portfolio: 7\n",
+            "1. Project 1 Chapter 1: Machine Learning Review\n",
+            "2. Project 2 Chapter 3: Classification\n",
+            "3. Project 3 Chapter 5: Support Vector Machines\n",
+            "4. Project 4 Chapter 6: Decision Trees\n",
+            "5. Project 5 Chapter 8: Dimensionality Reduction\n",
+            "6. Project 6 Chapter 10: Artificial Neural Networks\n",
+            "7. Project 7 Chapter 16: Natural Language Processing\n"
+          ]
+        }
+      ],
+      "source": [
+        "# Portfolio Summary Verification\n",
+        "projects = [\n",
+        "    \"Project 1 Chapter 1: Machine Learning Review\",\n",
+        "    \"Project 2 Chapter 3: Classification\",\n",
+        "    \"Project 3 Chapter 5: Support Vector Machines\",\n",
+        "    \"Project 4 Chapter 6: Decision Trees\",\n",
+        "    \"Project 5 Chapter 8: Dimensionality Reduction\",\n",
+        "    \"Project 6 Chapter 10: Artificial Neural Networks\",\n",
+        "    \"Project 7 Chapter 16: Natural Language Processing\"\n",
+        "]\n",
+        "\n",
+        "print(f\"Total Completed Projects in Portfolio: {len(projects)}\")\n",
+        "for idx, project in enumerate(projects, 1):\n",
+        "    print(f\"{idx}. {project}\")"
+      ]
+    }
+  ]
+}

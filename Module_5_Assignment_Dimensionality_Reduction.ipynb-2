@@ -1,0 +1,377 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "id": "JsH_buDm5iO7",
+      "metadata": {
+        "id": "JsH_buDm5iO7"
+      },
+      "source": [
+        "# Shashindar Reddy Yasa\n",
+        "\n",
+        "# **Module 5 Assignment on Dimensionality Reduction**"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "IwbhxgbC5iO-",
+      "metadata": {
+        "id": "IwbhxgbC5iO-"
+      },
+      "source": [
+        "## Setup"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "alX0VyXq5iO-",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "alX0VyXq5iO-",
+        "outputId": "7b8ca824-f1d0-44a7-c453-62aafc85c140"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Setup complete.\n"
+          ]
+        }
+      ],
+      "source": [
+        "import sys\n",
+        "import time\n",
+        "import numpy as np\n",
+        "import matplotlib.pyplot as plt\n",
+        "from sklearn.datasets import fetch_openml\n",
+        "from sklearn.decomposition import PCA\n",
+        "from sklearn.ensemble import RandomForestClassifier\n",
+        "from sklearn.linear_model import SGDClassifier\n",
+        "from sklearn.manifold import TSNE\n",
+        "from sklearn.metrics import accuracy_score\n",
+        "\n",
+        "assert sys.version_info >= (3, 7)\n",
+        "np.random.seed(42)\n",
+        "plt.rc('font', size=12)\n",
+        "plt.rc('axes', labelsize=12, titlesize=12)\n",
+        "plt.rc('legend', fontsize=10)\n",
+        "plt.rc('xtick', labelsize=10)\n",
+        "plt.rc('ytick', labelsize=10)\n",
+        "\n",
+        "print(\"Setup complete.\")"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "0BMTyl785iO_",
+      "metadata": {
+        "id": "0BMTyl785iO_"
+      },
+      "source": [
+        "## Exercise solutions"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "2r873uhP5iO_",
+      "metadata": {
+        "id": "2r873uhP5iO_"
+      },
+      "source": [
+        "### Exercise 9: MNIST Classification Speedup & Accuracy with PCA"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "rwkB_i9J5iPA",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "rwkB_i9J5iPA",
+        "outputId": "7e9fe27a-a458-44db-89ba-89c7be35576d"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Original RF training time: 46.20s | Test accuracy: 0.9705\n"
+          ]
+        }
+      ],
+      "source": [
+        "mnist = fetch_openml('mnist_784', as_frame=False, parser='auto')\n",
+        "X_train, y_train = mnist.data[:60_000], mnist.target[:60_000]\n",
+        "X_test, y_test = mnist.data[60_000:], mnist.target[60_000:]\n",
+        "\n",
+        "t0 = time.time()\n",
+        "rf_clf = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)\n",
+        "rf_clf.fit(X_train, y_train)\n",
+        "t1 = time.time()\n",
+        "\n",
+        "rf_train_time = t1 - t0\n",
+        "rf_acc_orig = accuracy_score(y_test, rf_clf.predict(X_test))\n",
+        "print(f\"Original RF training time: {rf_train_time:.2f}s | Test accuracy: {rf_acc_orig:.4f}\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "p7A-c_kI5iPA",
+      "metadata": {
+        "colab": {
+          "background_save": true,
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "p7A-c_kI5iPA",
+        "outputId": "eaa617b0-acfe-4de9-b742-383517d3263f"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Reduced components (95% variance): 154\n",
+            "PCA RF training time: 142.04s | Test accuracy: 0.9488\n"
+          ]
+        }
+      ],
+      "source": [
+        "pca = PCA(n_components=0.95, random_state=42)\n",
+        "X_train_reduced = pca.fit_transform(X_train)\n",
+        "X_test_reduced = pca.transform(X_test)\n",
+        "print(f\"Reduced components (95% variance): {pca.n_components_}\")\n",
+        "\n",
+        "t0 = time.time()\n",
+        "rf_clf_reduced = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)\n",
+        "rf_clf_reduced.fit(X_train_reduced, y_train)\n",
+        "t1 = time.time()\n",
+        "\n",
+        "rf_reduced_time = t1 - t0\n",
+        "rf_acc_reduced = accuracy_score(y_test, rf_clf_reduced.predict(X_test_reduced))\n",
+        "print(f\"PCA RF training time: {rf_reduced_time:.2f}s | Test accuracy: {rf_acc_reduced:.4f}\")"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "NDuUNRFh5iPA",
+      "metadata": {
+        "id": "NDuUNRFh5iPA"
+      },
+      "source": [
+        "Exercise: Train a new Random Forest classifier on the reduced dataset and see how long it takes. Was training much faster?"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "G_TRlNKR5iPA",
+      "metadata": {
+        "id": "G_TRlNKR5iPA"
+      },
+      "source": [
+        "# **Principal Component Analysis (PCA) is an unsupervised linear dimensionality reduction technique that identifies orthogonal axes (principal components) capturing the directions of maximum variance in the data and projects the dataset onto a lower-dimensional subspace. Despite reducing the feature count from 784 to around 154 components while retaining 95% of variance, training the Random Forest classifier on the PCA-reduced dataset was not faster—it actually took longer.**"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "honb6qMY5iPA",
+      "metadata": {
+        "id": "honb6qMY5iPA"
+      },
+      "source": [
+        "Oh no! Training is actually about twice slower..."
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "GcPW1fUK5iPB",
+      "metadata": {
+        "id": "GcPW1fUK5iPB"
+      },
+      "source": [
+        "# **A RandomForestClassifier is an ensemble learning model that builds multiple decision trees (typically on bootstrap samples with random feature subsets at each split) and aggregates their predictions via majority voting. Because PCA transforms axis-aligned pixel features into continuous linear combinations, decision tree splits must search over denser, non-sparse thresholds across principal components, which can slow down tree construction compared to sparse raw pixel intensities.**"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "102Wo26S5iPB",
+      "metadata": {
+        "colab": {
+          "background_save": true
+        },
+        "id": "102Wo26S5iPB",
+        "outputId": "8500b8df-326e-47be-8893-90397f287663"
+      },
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Original SGD training time: 192.54s | Test accuracy: 0.8740\n",
+            "PCA SGD training time: 45.15s | Test accuracy: 0.8959\n",
+            "Approximate speedup factor: 4.27x\n"
+          ]
+        }
+      ],
+      "source": [
+        "t0 = time.time()\n",
+        "sgd_clf = SGDClassifier(random_state=42)\n",
+        "sgd_clf.fit(X_train, y_train)\n",
+        "t1 = time.time()\n",
+        "sgd_time_orig = t1 - t0\n",
+        "sgd_acc_orig = accuracy_score(y_test, sgd_clf.predict(X_test))\n",
+        "\n",
+        "t0 = time.time()\n",
+        "sgd_clf_reduced = SGDClassifier(random_state=42)\n",
+        "sgd_clf_reduced.fit(X_train_reduced, y_train)\n",
+        "t1 = time.time()\n",
+        "sgd_time_reduced = t1 - t0\n",
+        "sgd_acc_reduced = accuracy_score(y_test, sgd_clf_reduced.predict(X_test_reduced))\n",
+        "\n",
+        "print(f\"Original SGD training time: {sgd_time_orig:.2f}s | Test accuracy: {sgd_acc_orig:.4f}\")\n",
+        "print(f\"PCA SGD training time: {sgd_time_reduced:.2f}s | Test accuracy: {sgd_acc_reduced:.4f}\")\n",
+        "print(f\"Approximate speedup factor: {sgd_time_orig / max(sgd_time_reduced, 1e-6):.2f}x\")"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "z776o4vb5iPB",
+      "metadata": {
+        "id": "z776o4vb5iPB"
+      },
+      "source": [
+        "Nice! Reducing dimensionality led to roughly 5× speedup. :) Let's check the model's accuracy:"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "_x_qAk2w5iPB",
+      "metadata": {
+        "id": "_x_qAk2w5iPB"
+      },
+      "source": [
+        "# **SGDClassifier optimizes linear decision boundaries using stochastic gradient descent, where each step computes dot products and parameter updates across all input features. Reducing the feature dimension from 784 down to ~154 principal components directly cuts the number of weights and arithmetic operations per iteration, leading to a substantial training speedup.**"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "dJaSMl0d5iPB",
+      "metadata": {
+        "id": "dJaSMl0d5iPB"
+      },
+      "source": [
+        "So there you have it: PCA can give you a formidable speedup, and if you're lucky a performance boost... but it's really not guaranteed: it depends on the model and the dataset!"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "zpLAQZmQ5iPB",
+      "metadata": {
+        "id": "zpLAQZmQ5iPB"
+      },
+      "source": [
+        "# **The point of Exercise 9 is to demonstrate empirically that dimensionality reduction with PCA is not a universal silver bullet for faster training or higher accuracy. While linear models like SGDClassifier often gain substantial speedups from fewer features, tree-based ensembles like RandomForestClassifier can experience slower training on dense rotated components, and slight information loss from dropping variance can affect accuracy depending on the model and dataset.**"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "sngbz8RI5iPB",
+      "metadata": {
+        "id": "sngbz8RI5iPB"
+      },
+      "source": [
+        "### Exercise 10: Visualizing MNIST with t-SNE"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "d6q2CifP5iPC",
+      "metadata": {
+        "id": "d6q2CifP5iPC"
+      },
+      "outputs": [],
+      "source": [
+        "# Using a 5,000-sample subset so t-SNE runs smoothly in Colab while preserving clear digit clusters\n",
+        "n_samples = 5000\n",
+        "X_sub = X_train[:n_samples]\n",
+        "y_sub = y_train[:n_samples].astype(int)\n",
+        "\n",
+        "tsne = TSNE(n_components=2, init='random', learning_rate='auto', random_state=42)\n",
+        "X_tsne = tsne.fit_transform(X_sub)\n",
+        "\n",
+        "plt.figure(figsize=(10, 7))\n",
+        "scatter = plt.scatter(X_tsne[:, 0], X_tsne[:, 1], c=y_sub, cmap='tab10', s=8, alpha=0.75)\n",
+        "plt.colorbar(scatter, label='Digit Class')\n",
+        "plt.title('t-SNE Visualization of MNIST Subset')\n",
+        "plt.xlabel('t-SNE Dimension 1')\n",
+        "plt.ylabel('t-SNE Dimension 2')\n",
+        "plt.tight_layout()\n",
+        "plt.show()"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "NS0QH4yp5iPC",
+      "metadata": {
+        "id": "NS0QH4yp5iPC"
+      },
+      "source": [
+        "And that's all for today, I hope you enjoyed this chapter!"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "EIvcTB8x5iPC",
+      "metadata": {
+        "id": "EIvcTB8x5iPC"
+      },
+      "source": [
+        "# **In Exercise 10, t-SNE projected the high-dimensional MNIST digit images into a 2D embedding space, grouping points with similar local neighborhoods into distinct, well-separated clusters corresponding to digit classes. Unlike PCA, which preserves global variance linearly, t-SNE focuses on preserving local pairwise similarities, making 2D cluster structure much easier to inspect visually.**"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "O3LN2GTp5iPC",
+      "metadata": {
+        "id": "O3LN2GTp5iPC"
+      },
+      "source": [
+        "## Reflection"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "NgGmm9qh5iPC",
+      "metadata": {
+        "id": "NgGmm9qh5iPC"
+      },
+      "source": [
+        "Principal Component Analysis (PCA) is a linear, deterministic dimensionality reduction method that projects data onto orthogonal directions of maximum global variance, whereas t-Distributed Stochastic Neighbor Embedding (t-SNE) is a non-linear manifold learning technique designed primarily for visualization by preserving local neighborhood probabilities. Because PCA is linear and invertible via projection, it can transform new test data and speed up downstream models, whereas t-SNE maps points into a low-dimensional embedding without a direct parametric transform for unseen points and is sensitive to hyperparameters like perplexity. Dimensionality reduction with PCA is particularly helpful when dealing with high-dimensional, correlated features, reducing storage or linear model training overhead, denoising data, or compressing features before visualization or clustering. In my experience with this assignment, PCA helped illustrate how feature compression affects different classifiers, while t-SNE made high-dimensional digit clusters visually interpretable. I used AI as a collaborative assistant to help structure the notebook workflow, write and debug Python code for PCA, Random Forest, SGD, and t-SNE experiments, and clarify conceptual explanations of the results. Reviewing and verifying each step with AI made it easier to connect the theoretical trade-offs of dimensionality reduction to concrete empirical outputs."
+      ]
+    }
+  ],
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "display_name": "Python 3",
+      "language": "python",
+      "name": "python3"
+    },
+    "language_info": {
+      "name": "python",
+      "version": "3.10.0"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 5
+}
